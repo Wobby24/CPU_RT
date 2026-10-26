@@ -111,11 +111,18 @@ set(PROJECT_SOURCES
     ${TEXTURE_SOURCES}
     ${SCENE_SOURCES}
     "${SRC_DIR}/CPU_Raytracer.cpp"
-    "${SRC_DIR}/main.cpp"
+)
+
+add_library(Aero_RT_Core STATIC ${PROJECT_SOURCES})
+
+target_include_directories(Aero_RT_Core
+        PRIVATE
+        "${INCLUDE_DIR}"
+        "${EXTERNAL_INCLUDE_DIR}"
 )
 
 # Executable
-add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
+add_executable(${PROJECT_NAME} "${SRC_DIR}/main.cpp")
 
 # Post-build copy: Copies the 'res' folder into the same directory as the executable
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
@@ -125,6 +132,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE  OGL_RT_TextureView::OGL_RT_TextureView)
+target_link_libraries(${PROJECT_NAME} PRIVATE Aero_RT_Core)
 target_link_libraries(${PROJECT_NAME} PRIVATE  nlohmann_json::nlohmann_json)
 
 # Includes

@@ -1,1 +1,13 @@
-Break down the json parsing even futher. Make it to where individual geometry gets parsed out
+Stuff I need to implement:
+
+Finish JSON loader
+Add Python app for creating scenes with a GUI then having the app write them to a JSON the user can use (this is so I can get better at python and eventually
+Clean up application vs main.cpp (add an application class that can be configured, like thoruhg command line args disable or enable stuff, pass files etc)
+Add PBR materials
+Add glTF loading
+Add doxygen (you MUST cover all of the code you wrote, including the document other tools)
+Read the last book of the trilogy and implement everything
+add benchmarking suite via python
+optimize BVH
+try and doing SoA and SIMD again but maybe do AVX to start?
+

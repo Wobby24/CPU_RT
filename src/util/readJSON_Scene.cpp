@@ -14,6 +14,7 @@
 #include <materials/lambertian.hpp>
 #include <materials/metal.hpp>
 #include "util/Logger.hpp"
+#include <util/color.hpp>
 
 // replace all of the runtime errors with the aero assert, as it uses our logger and can assert with it
 
@@ -28,7 +29,7 @@ namespace Aero::RT::Utils {
             throw std::runtime_error("JSON file does not contain a scene entry! Did you use 'aero_rt_scene'?");
         }
         else {
-           // scene = Scene::scene(extractSceneObjects());
+            extractRenderOptions(options);
         }
     }
 
@@ -52,6 +53,7 @@ namespace Aero::RT::Utils {
                 std::shared_ptr<Materials::material> mat;
 
                 // continue by inside of each parsing function checking if there is a texture or not (depending on if the material's constructor can take one) and continue parsing that way
+                // probably need to pass the object to the functions so they can grab the correct materials
                 if (objects.contains("material")) {
                     if (objects["material"] == "lambertian") {
                         mat = std::make_shared<Materials::lambertian>(parseLambertian());
@@ -88,22 +90,103 @@ namespace Aero::RT::Utils {
 
     // we will also need to add texture handling functions
     Materials::dielectric sceneJSONReader::parseDielectric() {
+        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
 
+        if (matJSON.contains("refraction_index")) {
+            return Materials::dielectric(matJSON["refraction_index"]);
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'refraction_index'! Defaulting to value of 1.5");
+        }
+
+        return Materials::dielectric(1.5);
     }
 
     Materials::diffuse_light sceneJSONReader::parseDiffuseLight() {
+        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
 
+        if (matJSON.contains("emit")) {
+            return Materials::diffuse_light(matJSON["emit"]);
+        }
+        else if (matJSON.contains("texture")) {
+
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'emit' or 'texture'! Defaulting to albedo of black");
+        }
+
+        return Materials::diffuse_light(Utils::color(0, 0, 0));
     }
 
     Materials::isotropic sceneJSONReader::parseIsotropic() {
+        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
 
+        if (matJSON.contains("albedo")) {
+            return Materials::diffuse_light(matJSON["albedo"]);
+        }
+        else if (matJSON.contains("texture")) {
+
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
+        }
+
+        return Materials::diffuse_light(Utils::color(0, 0, 0));
     }
 
     Materials::lambertian sceneJSONReader::parseLambertian() {
+        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
 
+        if (matJSON.contains("albedo")) {
+            return Materials::diffuse_light(matJSON["albedo"]);
+        }
+        else if (matJSON.contains("texture")) {
+
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
+        }
+
+        return Materials::diffuse_light(Utils::color(0, 0, 0));
     }
 
     Materials::metal sceneJSONReader::parseMetal() {
+        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
+
+        Utils::color col;
+        double fuzz;
+        if (matJSON.contains("albedo")) {
+            int i = 0;
+            for (auto& n : matJSON["albedo"]) {
+                col[i] = n;
+                i++;
+            }
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'albedo'! Defaulting to albedo of black");
+            col = {0, 0 ,0};
+        }
+
+        if (matJSON.contains("fuzz")) {
+            fuzz = matJSON["fuzz"];
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'fuzz'! Defaulting to value of 0.5");
+            fuzz = 0.5f;
+        }
+
+        return Materials::metal(col, fuzz);
+    }
+
+    Textures::checker_texture sceneJSONReader::parseCheckTexture() {
+
+    }
+
+    Textures::image_texture sceneJSONReader::parseImageTexture() {
+
+    }
+
+    Textures::noise_texture sceneJSONReader::parseNoiseTexture() {
 
     }
 

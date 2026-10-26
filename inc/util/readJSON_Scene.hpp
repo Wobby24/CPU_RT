@@ -14,6 +14,10 @@
 #include <materials/metal.hpp>
 #include <materials/dielectric.hpp>
 
+#include <textures/checker_texture.hpp>
+#include <textures/noise_texture.hpp>
+#include <textures/image_texture.hpp>
+
 #include <nlohmann/json.hpp>
 #include <string>
 
@@ -38,6 +42,10 @@ namespace Aero::RT::Utils {
         Materials::diffuse_light parseDiffuseLight();
         Materials::lambertian parseLambertian();
         Materials::isotropic parseIsotropic();
+
+        Textures::checker_texture parseCheckTexture();
+        Textures::noise_texture parseNoiseTexture();
+        Textures::image_texture parseImageTexture();
 
         void extractRenderOptions(Aero::RT::renderOptions& options);
         std::vector<Camera::camera> extractCameras(Scene::scene& scene);

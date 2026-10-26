@@ -15,7 +15,6 @@
         "name": "lightSphere",
         "position": [0, 7, 0],
         "geometry": {
-          "dynamic_will support later" : false,
           "type": "sphere",
           "radius": 2
         },
@@ -34,7 +33,7 @@
         },
         "material": {
           "type": "lambertian",
-          "pattern" : "perlin_noise",
+          "texture" : "perlin_noise",
           "noise_scale" : 4
         }
       },
@@ -62,7 +61,7 @@
         },
         "material": {
           "type": "diffuse_light",
-          "albedo" : [4, 4, 4]
+          "emit" : [4, 4, 4]
         }
       }
     ],

@@ -30,7 +30,20 @@
 #include "math/vec4.hpp"
 #include <chrono>
 
-int main() {
+int main(int argc, char* argv[]) {
+    /*bool live_output_enabled = true;
+
+        for (int i = 1; i < argc; i++) {
+            std::string arg = argv[i];
+
+            if (arg == "-v" || arg == "--verbose") {
+                std::cout << "Verbose mode enabled\n";
+            }
+            else if (arg == "--help") {
+                std::cout << "Usage: myapp [-v] [--help]\n";
+            }
+        }*/
+
 
     // get our data setup
     Aero::RT::Aero_CPU_RT renderer;
