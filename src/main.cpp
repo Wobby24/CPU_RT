@@ -26,6 +26,7 @@
 #include "renderer/renderOptions.hpp"
 #include "renderer/tile.hpp"
 #include "util/color.hpp"
+#include "util/readJSON_Scene.hpp"
 
 #include "math/vec4.hpp"
 #include <chrono>
@@ -44,46 +45,48 @@ int main(int argc, char* argv[]) {
             }
         }*/
 
-
     // get our data setup
     Aero::RT::Aero_CPU_RT renderer;
     Aero::RT::renderOptions options;
     Aero::RT::Geometry::hittable_list world;
-    Aero::RT::Camera::camera cam;
     Aero::GL::OGL_RT_TextureViewer texViewer;
     Aero::RT::Scene::scene scene;
+    Aero::RT::Utils::sceneJSONReader reader;
 
-    scene.add_camera(&cam);
-    scene.set_current_camera(cam);
+    scene = reader.extractSceneFromJSON("res/scenes/testScene.json",options);
 
     // dont do this, make a scene class for the love of all things good. the scene class can the pass its hittable list to the renderer and we shuld be good
     switch (11) {
-        case 1: Aero::RT::Demo_Scenes::bouncing_spheres(world, cam, options);  break;
-        case 2: Aero::RT::Demo_Scenes::checkered_spheres(world, cam, options); break;
-        case 3: Aero::RT::Demo_Scenes::earth(world, cam, options); break;
-        case 4: Aero::RT::Demo_Scenes::perlin_spheres(world, cam, options); break;
-        case 5: Aero::RT::Demo_Scenes::quads(world, cam, options); break;
-        case 6: Aero::RT::Demo_Scenes::simple_lights(world, cam, options); break;
-        case 7: Aero::RT::Demo_Scenes::cornell_box(world, cam, options); break;
-        case 8: Aero::RT::Demo_Scenes::cornell_smoke_boxes(world, cam, options); break;
-        case 9: Aero::RT::Demo_Scenes::book_2_final_scene(world, cam, options, true); break; // HQ render
-        case 10: Aero::RT::Demo_Scenes::book_2_final_scene(world, cam, options, false); break; // LQ render
-        case 11: Aero::RT::Demo_Scenes::sceneTestScene(scene, options); break;
-        default: Aero::RT::Demo_Scenes::sceneTestScene(scene, options);
+        case 1: Aero::RT::Demo_Scenes::bouncing_spheres(world, scene.getCurrentCam(), options);  break;
+        case 2: Aero::RT::Demo_Scenes::checkered_spheres(world, scene.getCurrentCam(), options); break;
+        case 3: Aero::RT::Demo_Scenes::earth(world, scene.getCurrentCam(), options); break;
+        case 4: Aero::RT::Demo_Scenes::perlin_spheres(world, scene.getCurrentCam(), options); break;
+        case 5: Aero::RT::Demo_Scenes::quads(world, scene.getCurrentCam(), options); break;
+        case 6: Aero::RT::Demo_Scenes::simple_lights(world, scene.getCurrentCam(), options); break;
+        case 7: Aero::RT::Demo_Scenes::cornell_box(world, scene.getCurrentCam(), options); break;
+        case 8: Aero::RT::Demo_Scenes::cornell_smoke_boxes(world, scene.getCurrentCam(), options); break;
+        case 9: Aero::RT::Demo_Scenes::book_2_final_scene(world, scene.getCurrentCam(), options, true); break; // HQ render
+        case 10: Aero::RT::Demo_Scenes::book_2_final_scene(world, scene.getCurrentCam(), options, false); break; // LQ render
+        case 11: Aero::RT::Demo_Scenes::sceneTestScene(scene); break;
+        //default: Aero::RT::Demo_Scenes::sceneTestScene(scene, options);
     }
 
-    cam.initialize(options.width, options.height);
+    // on the init line (or the scene line) the camera values get fucked
+    scene.getCurrentCam().initialize(options.width, options.height);
 
     std::vector<Aero::RT::Renderer::tile> tiles = Aero::RT::Renderer::dispatchTiles(options.width, options.height, options.tile_size);
 
     // eventually we wont need this and can just move it onto threadpool
     std::thread tracerThread([&, tiles]() {
-        //renderer.render(cam, world, options);
-          renderer.render(scene, options);
-        });
+        renderer.render(scene, options);
+    });
 
     // pre-allocate our framebuffer that the output viewer displays
-    std::vector<uint32_t> bufferCopy(options.width * options.height);
+    const size_t pixelCount =
+    static_cast<size_t>(options.width) *
+    static_cast<size_t>(options.height);
+
+    std::vector<uint32_t> bufferCopy(pixelCount);
 
     // Interactive responsive execution window loop
     while (!texViewer.shouldWindowClose()) {
@@ -95,9 +98,12 @@ int main(int argc, char* argv[]) {
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
     }
     renderer.stop_rendering();
+
     if (tracerThread.joinable()) {
         tracerThread.join();
     }
+
+    scene.cleanup();
 
     return 0;
 }

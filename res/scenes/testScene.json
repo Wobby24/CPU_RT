@@ -29,7 +29,7 @@
         "position": [0, -1000, 0],
         "geometry": {
           "type": "sphere",
-          "radius": 100
+          "radius": 1000
         },
         "material": {
           "type": "lambertian",
@@ -53,11 +53,12 @@
       },
       {
         "name": "lightQuad",
+        "position": [3, 1, -2],
         "geometry": {
           "type": "quad",
-          "Q": [3, 1, -2],
-          "U": [2, 0, 0],
-          "V": [0, 2, 0]
+          "origin": [3, 1, -2],
+          "edge_u": [2, 0, 0],
+          "edge_v": [0, 2, 0]
         },
         "material": {
           "type": "diffuse_light",

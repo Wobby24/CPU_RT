@@ -19,10 +19,10 @@
 namespace Aero::RT::Demo_Scenes {
     // allocate the scene object and camera, then integrate scene parameter rendering inside the renderer, and test it.
     // this should make it way more streamline for rendering scenes
-    void sceneTestScene(Scene::scene& scene, Aero::RT::renderOptions& ctx) {
+    void sceneTestScene(Scene::scene& scene) {
 
         // 1. define geo and mat
-        auto difflight = std::make_shared<Materials::diffuse_light>(Utils::color(4, 4, 4));
+       /* auto difflight = std::make_shared<Materials::diffuse_light>(Utils::color(4, 4, 4));
         auto pertext = std::make_shared<Textures::noise_texture>(4);
 
         // 2. create sceneObj
@@ -35,19 +35,19 @@ namespace Aero::RT::Demo_Scenes {
         scene.add_object(&lightSphere);
         scene.add_object(&largeSphere);
         scene.add_object(&otherSphere);
-        scene.add_object(&lightQuad);
+        scene.add_object(&lightQuad);*/
 
-        ctx.width = 400;
+       /* ctx.width = 400;
         ctx.height = 225;
         ctx.samples_per_pixel = 100;
         ctx.max_depth = 50;
-        ctx.background = Aero::RT::Utils::color(0, 0, 0);
+        ctx.background = Aero::RT::Utils::color(0, 0, 0); */
 
-        scene.getCurrentCam().set_fov(20);
-        scene.getCurrentCam().set_lookfrom(Aero::RT::Math::point3(23, 3, 6));
-        scene.getCurrentCam().set_lookat(Aero::RT::Math::point3(0, 2, 0));
-        scene.getCurrentCam().set_vup(Aero::RT::Math::vec3<double>(0, 1, 0));
+     //   scene.getCurrentCam().set_fov(20);
+      //  scene.getCurrentCam().set_lookfrom(Aero::RT::Math::point3(23, 3, 6));
+     //   scene.getCurrentCam().set_lookat(Aero::RT::Math::point3(0, 2, 0));
+     //   scene.getCurrentCam().set_vup(Aero::RT::Math::vec3<double>(0, 1, 0));
 
-        scene.getCurrentCam().set_defocus_angle(0);
+       // scene.getCurrentCam().set_defocus_angle(0);
     }
 }

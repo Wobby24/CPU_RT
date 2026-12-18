@@ -91,7 +91,7 @@ set(UTIL_SOURCES
     "${SRC_DIR}/util/image_loader.cpp"
     "${SRC_DIR}/util/perlin_noise.cpp"
     "${SRC_DIR}/util/thread_pool.cpp"
-   # "${SRC_DIR}/util/readJSON_Scene.cpp"
+    "${SRC_DIR}/util/readJSON_Scene.cpp"
 )
 
 set(TEXTURE_SOURCES
@@ -114,6 +114,7 @@ set(PROJECT_SOURCES
 )
 
 add_library(Aero_RT_Core STATIC ${PROJECT_SOURCES})
+target_link_libraries(Aero_RT_Core PRIVATE  nlohmann_json::nlohmann_json)
 
 target_include_directories(Aero_RT_Core
         PRIVATE

@@ -9,6 +9,8 @@
 #include "util/getNextValidPPMLine.hpp"
 #include <filesystem>
 #include <scene/scene.hpp>
+#include <cassert>
+#include <iostream>
 
 namespace Aero::RT {
     Aero_CPU_RT::Aero_CPU_RT() {}
@@ -189,16 +191,15 @@ namespace Aero::RT {
     }
 
     Aero::RT::Geometry::hittable_list Aero_CPU_RT::convertSceneObjsGeo(Scene::scene& scene) {
+
         Aero::RT::Geometry::hittable_list sceneWorld;
 
         for (auto& sceneObject : scene.getSceneObjs()) {
-            auto hittable = sceneObject->getHittable();
+
+            auto hittable = sceneObject.getHittable();
+
             sceneWorld.add(hittable);
         }
-
-        // this line is causing the SIGSEGV, could potentially be wiht how its called in the render function
-       auto bvh = std::make_shared<Geometry::bvh_node>(sceneWorld);
-        sceneWorld = Geometry::hittable_list(bvh);
 
         return sceneWorld;
     }

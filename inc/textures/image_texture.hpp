@@ -8,6 +8,7 @@ namespace Aero::RT::Textures {
     class image_texture : public texture {
     public:
         image_texture(const char* filename);
+        image_texture(const std::string& filename);
 
         Utils::color value(double u, double v, const Math::point3&) const override;
     private:

@@ -20,6 +20,7 @@
 
 #include <nlohmann/json.hpp>
 #include <string>
+#include <memory>
 
 namespace Aero::RT::Utils {
     class sceneJSONReader {
@@ -27,28 +28,28 @@ namespace Aero::RT::Utils {
         sceneJSONReader() = default;
         ~sceneJSONReader() = default;
 
-        void extractSceneFromJSON(const std::string& jsonPath, Scene::scene&, Aero::RT::renderOptions& options);
+        Scene::scene extractSceneFromJSON(const std::string& jsonPath, Aero::RT::renderOptions& options);
     private:
         std::string jsonPath_;
         std::vector<Scene::sceneObject> extractSceneObjects();
         // parse each geometry implementation
-        Geometry::quad parseQuad();
-        Geometry::sphere parseSphere();
-        Geometry::triangle parseTriangle();
+        std::shared_ptr<Geometry::quad> parseQuad(nlohmann::json obj, std::shared_ptr<Materials::material> mat);
+        std::shared_ptr<Geometry::sphere> parseSphere(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos);
+       // std::shared_ptr<Geometry::triangle> parseTriangle(nlohmann::json obj);
 
         // parse each material implementation
-        Materials::dielectric parseDielectric();
-        Materials::metal parseMetal();
-        Materials::diffuse_light parseDiffuseLight();
-        Materials::lambertian parseLambertian();
-        Materials::isotropic parseIsotropic();
+        Materials::dielectric parseDielectric(nlohmann::json obj);
+        Materials::metal parseMetal(nlohmann::json obj);
+        Materials::diffuse_light parseDiffuseLight(nlohmann::json obj);
+        Materials::lambertian parseLambertian(nlohmann::json obj);
+        Materials::isotropic parseIsotropic(nlohmann::json obj);
 
-        Textures::checker_texture parseCheckTexture();
-        Textures::noise_texture parseNoiseTexture();
-        Textures::image_texture parseImageTexture();
+        std::shared_ptr<Textures::checker_texture> parseCheckTexture(nlohmann::json obj);
+        std::shared_ptr<Textures::noise_texture> parseNoiseTexture(nlohmann::json obj);
+        std::shared_ptr<Textures::image_texture> parseImageTexture(nlohmann::json obj);
 
         void extractRenderOptions(Aero::RT::renderOptions& options);
-        std::vector<Camera::camera> extractCameras(Scene::scene& scene);
+        void extractCameras(Scene::scene& scene);
         nlohmann::json data;
     };
 }

@@ -5,8 +5,8 @@
 #include <scene/sceneObject.hpp>
 #include <nlohmann/json.hpp>
 #include <renderer/renderOptions.hpp>
-#include <Geometry/sphere.hpp>
-#include <Geometry/quad.hpp>
+#include <geometry/sphere.hpp>
+#include <geometry/quad.hpp>
 #include <materials/dielectric.hpp>
 #include <materials/dielectric.hpp>
 #include <materials/diffuse_light.hpp>
@@ -15,11 +15,49 @@
 #include <materials/metal.hpp>
 #include "util/Logger.hpp"
 #include <util/color.hpp>
-
+#include <math/vec3.hpp>
 // replace all of the runtime errors with the aero assert, as it uses our logger and can assert with it
 
+// helper functions for fetching values
+template<typename T>
+    T getOr(
+        const nlohmann::json& obj,
+        const std::string& key,
+        T defaultValue
+    ) {
+        if (!obj.is_object() || !obj.contains(key)) {
+            return defaultValue;
+        }
+
+        try {
+            return obj.at(key).get<T>();
+        }
+        catch (const nlohmann::json::exception&) {
+            return defaultValue;
+        }
+    }
+
+Aero::RT::Math::point3 getPoint3(
+    const nlohmann::json& obj,
+    const std::string& key,
+    Aero::RT::Math::point3 defaultValue = {0, 0, 0}
+) {
+    if (!obj.is_object() ||
+        !obj.contains(key) ||
+        !obj[key].is_array() ||
+        obj[key].size() != 3) {
+        return defaultValue;
+    }
+
+    return {
+        obj[key][0].get<double>(),
+        obj[key][1].get<double>(),
+        obj[key][2].get<double>()
+    };
+}
+
 namespace Aero::RT::Utils {
-    void sceneJSONReader::extractSceneFromJSON(const std::string &jsonPath, Scene::scene &scene, Aero::RT::renderOptions& options) {
+    Scene::scene sceneJSONReader::extractSceneFromJSON(const std::string &jsonPath, Aero::RT::renderOptions& options) {
         jsonPath_ = jsonPath;
         // first, import file and have json parse it
         std::ifstream file(jsonPath);
@@ -28,72 +66,84 @@ namespace Aero::RT::Utils {
         if (data.contains("aero_rt_scene") == false) {
             throw std::runtime_error("JSON file does not contain a scene entry! Did you use 'aero_rt_scene'?");
         }
-        else {
-            extractRenderOptions(options);
-        }
+
+        Scene::scene scene = Scene::scene(extractSceneObjects());
+        extractRenderOptions(options);
+        extractCameras(scene);
+
+        return scene;
     }
 
     std::vector<Scene::sceneObject> sceneJSONReader::extractSceneObjects() {
         // loop over objects array in the json and construct proper scene objects
+        std::vector<Scene::sceneObject> sceneObjs;
         if (data["aero_rt_scene"].contains("objects")) {
             auto objects = data["aero_rt_scene"]["objects"];
 
             for (auto obj : objects) {
                 // first, we check for the position
-                Math::point3 pos;
-                int i = 0;
-                for (auto& n : objects["position"]) {
-                    pos[i] = n;
-                    i++;
+                Math::point3 pos(0, 0, 0);
+
+                if (obj.contains("position")) {
+                    int i = 0;
+                    for (auto& n : obj["position"]) {
+                        if (i < 3) {
+                            pos[i] = n.get<double>();
+                            i++;
+                        }
+                    }
                 }
-                // for (int i = 0; i < 3; i++) {
-                //  pos[i] = objects["position"][i]; // idk if this will work
-                //}
                 // extract mat properties
                 std::shared_ptr<Materials::material> mat;
+                std::shared_ptr<Geometry::hittable> geo;
+
 
                 // continue by inside of each parsing function checking if there is a texture or not (depending on if the material's constructor can take one) and continue parsing that way
                 // probably need to pass the object to the functions so they can grab the correct materials
-                if (objects.contains("material")) {
-                    if (objects["material"] == "lambertian") {
-                        mat = std::make_shared<Materials::lambertian>(parseLambertian());
+                if (obj.contains("material")) {
+                    if (obj["material"]["type"].get<std::string>() == "lambertian") {
+                        mat = std::make_shared<Materials::lambertian>(parseLambertian(obj));
                     }
-                    else if (objects["material"] == "diffuse_light") {
-                        mat = std::make_shared<Materials::diffuse_light>(parseDiffuseLight());
+                    else if (obj["material"]["type"].get<std::string>() == "diffuse_light") {
+                        mat = std::make_shared<Materials::diffuse_light>(parseDiffuseLight(obj));
                     }
-                    else if (objects["material"] == "metal") {
-                        mat = std::make_shared<Materials::metal>(parseMetal());
+                    else if (obj["material"]["type"].get<std::string>() == "metal") {
+                        mat = std::make_shared<Materials::metal>(parseMetal(obj));
                     }
-                    else if (objects["material"] == "isotropic") {
-                        mat = std::make_shared<Materials::isotropic>(parseIsotropic());
+                    else if (obj["material"]["type"].get<std::string>() == "isotropic") {
+                        mat = std::make_shared<Materials::isotropic>(parseIsotropic(obj));
                     }
-                    else if (objects["material"] == "dielectric") {
-                        mat = std::make_shared<Materials::dielectric>(parseDielectric());
+                    else if (obj["material"]["type"].get<std::string>() == "dielectric") {
+                        mat = std::make_shared<Materials::dielectric>(parseDielectric(obj));
                     }
                 }
 
                 // then, we get geo properties
-                if (objects.contains("geometry") && objects["geometry"].contains("type")) {
+                if (obj.contains("geometry") && obj["geometry"].contains("type")) {
                     // then, we do type checks
-                    if (objects["geometry"]["type"] == "sphere") {
-                        double radius = 1;
-                        // check if radius is there
-                        if (objects["geometry"]["type"]["sphere"].contains("radius")) {
-                            radius = objects["geometry"]["type"]["sphere"]["radius"];
-                        }
+                    if (obj["geometry"]["type"].get<std::string>() == "sphere") {
+                        geo = parseSphere(obj["geometry"], mat, pos);
+                    }
+                    else if (obj["geometry"]["type"].get<std::string>() == "quad") {
+                        geo = parseQuad(obj["geometry"], mat);
                     }
                 }
+
+                Scene::sceneObject sceneObj(geo, mat);
+                sceneObjs.push_back(sceneObj);
             }
         }
+
+        return sceneObjs;
     }
 
 
     // we will also need to add texture handling functions
-    Materials::dielectric sceneJSONReader::parseDielectric() {
-        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
+    Materials::dielectric sceneJSONReader::parseDielectric(nlohmann::json obj) {
+        auto matJSON = obj["material"];
 
         if (matJSON.contains("refraction_index")) {
-            return Materials::dielectric(matJSON["refraction_index"]);
+            return Materials::dielectric(matJSON["refraction_index"].get<double>());
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'refraction_index'! Defaulting to value of 1.5");
@@ -102,14 +152,28 @@ namespace Aero::RT::Utils {
         return Materials::dielectric(1.5);
     }
 
-    Materials::diffuse_light sceneJSONReader::parseDiffuseLight() {
-        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
+    Materials::diffuse_light sceneJSONReader::parseDiffuseLight(nlohmann::json obj) {
+        auto matJSON = obj["material"];
 
+        Utils::color col;
         if (matJSON.contains("emit")) {
-            return Materials::diffuse_light(matJSON["emit"]);
+            int i = 0;
+            for (auto& n : matJSON["emit"]) {
+                col[i] = n.get<double>();
+                i++;
+            }
+            return Materials::diffuse_light(col);
         }
         else if (matJSON.contains("texture")) {
-
+            if (matJSON["texture"].get<std::string>() == "perlin_noise") {
+                return Materials::diffuse_light(parseNoiseTexture(matJSON["texture"]));
+            }
+            else if (matJSON["texture"].get<std::string>() == "image") {
+                return Materials::diffuse_light(parseImageTexture(matJSON["image"]));
+            }
+            else if (matJSON["texture"].get<std::string>() == "checker") {
+                return Materials::diffuse_light(parseCheckTexture(matJSON["checker"]));
+            }
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'emit' or 'texture'! Defaulting to albedo of black");
@@ -118,48 +182,78 @@ namespace Aero::RT::Utils {
         return Materials::diffuse_light(Utils::color(0, 0, 0));
     }
 
-    Materials::isotropic sceneJSONReader::parseIsotropic() {
-        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
-
-        if (matJSON.contains("albedo")) {
-            return Materials::diffuse_light(matJSON["albedo"]);
-        }
-        else if (matJSON.contains("texture")) {
-
-        }
-        else {
-            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
-        }
-
-        return Materials::diffuse_light(Utils::color(0, 0, 0));
-    }
-
-    Materials::lambertian sceneJSONReader::parseLambertian() {
-        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
-
-        if (matJSON.contains("albedo")) {
-            return Materials::diffuse_light(matJSON["albedo"]);
-        }
-        else if (matJSON.contains("texture")) {
-
-        }
-        else {
-            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
-        }
-
-        return Materials::diffuse_light(Utils::color(0, 0, 0));
-    }
-
-    Materials::metal sceneJSONReader::parseMetal() {
-        auto matJSON = data["aero_rt_scene"]["objects"]["material"];
+    Materials::isotropic sceneJSONReader::parseIsotropic(nlohmann::json obj) {
+        auto matJSON = obj["material"];
 
         Utils::color col;
-        double fuzz;
         if (matJSON.contains("albedo")) {
             int i = 0;
             for (auto& n : matJSON["albedo"]) {
-                col[i] = n;
+                col[i] = n.get<double>();
                 i++;
+            }
+            return Materials::isotropic(col);
+        }
+        else if (matJSON.contains("texture")) {
+            if (matJSON["texture"].get<std::string>() == "perlin_noise") {
+                return Materials::isotropic(parseNoiseTexture(matJSON));
+            }
+            else if (matJSON["texture"].get<std::string>() == "image") {
+                return Materials::isotropic(parseImageTexture(matJSON));
+            }
+            else if (matJSON["texture"].get<std::string>() == "checker") {
+                return Materials::isotropic(parseCheckTexture(matJSON));
+            }
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
+        }
+
+        return Materials::isotropic(Utils::color(0, 0, 0));
+    }
+
+    Materials::lambertian sceneJSONReader::parseLambertian(nlohmann::json obj) {
+        auto matJSON = obj["material"];
+
+        Utils::color col;
+        if (matJSON.contains("albedo")) {
+            int i = 0;
+            for (auto& n : matJSON["albedo"]) {
+                if (i < 3) {
+                    col[i] = n.get<double>();
+                    i++;
+                }
+            }
+            return Materials::lambertian(col);
+        }
+        else if (matJSON.contains("texture")) {
+            if (matJSON["texture"].get<std::string>() == "perlin_noise") {
+                return Materials::lambertian(parseNoiseTexture(matJSON));
+            }
+            else if (matJSON["texture"].get<std::string>() == "image") {
+                return Materials::lambertian(parseImageTexture(matJSON));
+            }
+            else if (matJSON["texture"].get<std::string>() == "checker") {
+                return Materials::lambertian(parseCheckTexture(matJSON));
+            }
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
+        }
+
+        return Materials::lambertian(Utils::color(0, 0, 0));
+    }
+
+    Materials::metal sceneJSONReader::parseMetal(nlohmann::json obj) {
+        Utils::color col;
+        double fuzz;
+        if (obj.contains("albedo")) {
+            int i = 0;
+            for (auto& n : obj["albedo"]) {
+                if (i < 3) {
+                    col[i] = n.get<double>();
+                    i++;
+                }
             }
         }
         else {
@@ -167,8 +261,8 @@ namespace Aero::RT::Utils {
             col = {0, 0 ,0};
         }
 
-        if (matJSON.contains("fuzz")) {
-            fuzz = matJSON["fuzz"];
+        if (obj.contains("fuzz")) {
+            fuzz = obj["fuzz"].get<double>();
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'fuzz'! Defaulting to value of 0.5");
@@ -178,20 +272,118 @@ namespace Aero::RT::Utils {
         return Materials::metal(col, fuzz);
     }
 
-    Textures::checker_texture sceneJSONReader::parseCheckTexture() {
+    std::shared_ptr<Textures::checker_texture> sceneJSONReader::parseCheckTexture(nlohmann::json obj) {
+        double scale = 0;
+        Utils::color color1;
+        Utils::color color2;
 
+        if (obj.contains("checker_texture")) {
+            if (obj.contains("scale")) {
+                scale = obj["scale"];
+            }
+            if (obj.contains("even")) {
+                int i = 0;
+                for (auto& n : obj["even"]) {
+                    if (i < 3) {
+                        color1[i] = n.get<double>();
+                        i++;
+                    }
+                }
+            }
+            if (obj.contains("odd")) {
+                int i = 0;
+                for (auto& n : obj["odd"]) {
+                    if (i < 3) {
+                        color2[i] = n.get<double>();
+                        i++;
+                    }
+                }
+            }
+            return std::make_shared<Textures::checker_texture>(scale, color1, color2);
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "checker_texture had a missing value! Did you include 'scale', 'even', and 'odd'?");
+            return std::make_shared<Textures::checker_texture>(4, Utils::color(0, 0, 0), Utils::color(0, 0, 0));
+        }
     }
 
-    Textures::image_texture sceneJSONReader::parseImageTexture() {
-
+    std::shared_ptr<Textures::image_texture> sceneJSONReader::parseImageTexture(nlohmann::json obj) {
+        if (obj.contains("image_path")) {
+            return std::make_shared<Textures::image_texture>(obj["image_path"].get<std::string>());
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Image texture did not have 'image_path'! Material cannot be created!");
+            return std::make_shared<Textures::image_texture>("");
+        }
     }
 
-    Textures::noise_texture sceneJSONReader::parseNoiseTexture() {
+    std::shared_ptr<Textures::noise_texture> sceneJSONReader::parseNoiseTexture(nlohmann::json obj) {
+        if (obj.contains("noise_scale")) {
+            return std::make_shared<Textures::noise_texture>(obj["noise_scale"].get<double>());
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Noise texture did not have 'noise_scale'! Defaulting to value of 4");
+            return std::make_shared<Textures::noise_texture>(4);
+        }
+    }
 
+    std::shared_ptr<Geometry::quad> sceneJSONReader::parseQuad(nlohmann::json obj, std::shared_ptr<Materials::material> mat) {
+        Math::point3 origin(0, 0, 0);
+        Math::vec3<double> edge_u(1, 1, 1), edge_v(2, 2, 2);
+        if (obj["type"].get<std::string>() == "quad") {
+            if (obj.contains("origin")) {
+                int i = 0;
+                for (auto& n : obj["origin"]) {
+                    if (i < 3) {
+                        origin[i] = n.get<double>();
+                        i++;
+                    }
+                }
+            }
+            if (obj.contains("edge_u")) {
+                int i = 0;
+                for (auto& n : obj["edge_u"]) {
+                    if (i < 3) {
+                        edge_u[i] = n.get<double>();
+                        i++;
+                    }
+                }
+            }
+            if (obj.contains("edge_v")) {
+                int i = 0;
+                for (auto& n : obj["edge_v"]) {
+                    if (i < 3) {
+                        edge_v[i] = n.get<double>();
+                        i++;
+                    }
+                }
+            }
+
+            return std::make_shared<Geometry::quad>(origin, edge_u, edge_v, mat);
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Quad did not contain one or more of the following! 'origin', 'edge_u', 'edge_v'");
+            return std::make_shared<Geometry::quad>(origin, edge_u, edge_v, mat);
+        }
+    }
+
+    std::shared_ptr<Geometry::sphere> sceneJSONReader::parseSphere(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos) {
+        double radius = 1;
+        // invalid check. type cannot contain sphere, rather, type equals sphere
+        if (obj["type"].get<std::string>() == "sphere") {
+            if (obj.contains("radius")) {
+                radius = obj["radius"].get<double>();
+            }
+            return std::make_shared<Geometry::sphere>(pos, radius, mat);
+        }
+        else {
+            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "sphere did not contain 'radius'!");
+            return std::make_shared<Geometry::sphere>(pos, radius, mat);
+        }
     }
 
     void sceneJSONReader::extractRenderOptions(Aero::RT::renderOptions &options) {
-        if (!data["aero_rt_scene"]["render_options"]) {
+        if (!data["aero_rt_scene"].contains("render_options")) {
             throw std::runtime_error("JSON did not contain 'render_options' entry!");
         }
 
@@ -202,7 +394,7 @@ namespace Aero::RT::Utils {
 
             int i = 0;
             for (auto& n : data["aero_rt_scene"]["background"]) {
-                background[i] = n;
+                background[i] = n.get<float>();
                 i++;
             }
 
@@ -214,7 +406,7 @@ namespace Aero::RT::Utils {
         }
 
         if (renderOptions.contains("width")) {
-            options.width = renderOptions["width"];
+            options.width = renderOptions["width"].get<int>();
         }
         else {
             Utils::Logger::instance().log(Logger::Severity::WARNING, "JSON did not contain 'width' entry! defaulting to 400");
@@ -222,7 +414,7 @@ namespace Aero::RT::Utils {
         }
 
         if (renderOptions.contains("height")) {
-            options.width = renderOptions["height"];
+            options.height = renderOptions["height"].get<int>();
         }
         else {
             Utils::Logger::instance().log(Logger::Severity::WARNING, "JSON did not contain 'height' entry! defaulting to 225");
@@ -230,7 +422,7 @@ namespace Aero::RT::Utils {
         }
 
         if (renderOptions.contains("samples_per_pixel")) {
-            options.samples_per_pixel = renderOptions["samples_per_pixel"];
+            options.samples_per_pixel = renderOptions["samples_per_pixel"].get<int>();
         }
         else {
             Utils::Logger::instance().log(Logger::Severity::WARNING, "JSON did not contain 'samples_per_pixel' entry! defaulting to 100");
@@ -238,7 +430,7 @@ namespace Aero::RT::Utils {
         }
 
         if (renderOptions.contains("max_depth")) {
-            options.max_depth = renderOptions["max_depth"];
+            options.max_depth = renderOptions["max_depth"].get<int>();
         }
         else {
             Utils::Logger::instance().log(Logger::Severity::WARNING, "JSON did not contain 'max_depth' entry! defaulting to 50");
@@ -246,28 +438,24 @@ namespace Aero::RT::Utils {
         }
     }
 
-    std::vector<Camera::camera> sceneJSONReader::extractCameras(Scene::scene& scene) {
-        if (!data["aero_rt_scene"]["cameras"]) {
+    void sceneJSONReader::extractCameras(Scene::scene& scene) {
+        if (!data["aero_rt_scene"].contains("cameras")) {
             throw std::runtime_error("JSON did not contain 'cameras' entry! At least 1 camera is required to render a scene!");
         }
 
-        std::vector<Camera::camera> cams;
-
         auto cameras = data["aero_rt_scene"]["cameras"];
-        int i = 0;
         int cam_index = 0;
 
         for (auto& n : cameras) {
             Camera::camera cam;
 
-            if (cameras.contains("position")) {
+            if (n.contains("position")) {
                 Math::point3 pos;
-                for (auto& n : cameras["position"]) {
-                    pos[i] = n;
+                int i = 0;
+                for (auto& n : n["position"]) {
+                    pos[i] = n.get<double>();
                     i++;
                 }
-
-                i = 0;
 
                 cam.set_lookfrom(pos);
             }
@@ -277,13 +465,13 @@ namespace Aero::RT::Utils {
                 cam.set_lookfrom({0, 0 ,0});
             }
 
-            if (cameras.contains("lookAt")) {
+            if (n.contains("lookAt")) {
                 Math::point3 lookAt;
-                for (auto& n : cameras["lookAt"]) {
-                    lookAt[i] = n;
+                int i = 0;
+                for (auto& n : n["lookAt"]) {
+                    lookAt[i] = n.get<double>();
                     i++;
                 }
-                i = 0;
 
                 cam.set_lookat(lookAt);
             }
@@ -293,8 +481,8 @@ namespace Aero::RT::Utils {
                 cam.set_lookat({0, 0 ,0});
             }
 
-            if (cameras.contains("fov")) {
-                cam.set_fov(cameras["fov"]);
+            if (n.contains("fov")) {
+                cam.set_fov(n["fov"].get<double>());
             }
             else {
                 Utils::Logger::instance().log(Utils::Logger::Severity::WARNING,
@@ -302,13 +490,13 @@ namespace Aero::RT::Utils {
                 cam.set_fov(20);
             }
 
-            if (cameras.contains("vup")) {
+            if (n.contains("vup")) {
                 Math::point3 vup;
-                for (auto& n : cameras["vup"]) {
-                    vup[i] = n;
+                int i = 0;
+                for (auto& n : n["vup"]) {
+                    vup[i] = n.get<double>();
                     i++;
                 }
-                i = 0;
 
                 cam.set_vup(vup);
             }
@@ -318,8 +506,8 @@ namespace Aero::RT::Utils {
                 cam.set_vup({0, 1, 0});
             }
 
-            if (cameras.contains("defocus_angle")) {
-                cam.set_defocus_angle(cameras["defocus_angle"]);
+            if (n.contains("defocus_angle")) {
+                cam.set_defocus_angle(n["defocus_angle"].get<double>());
             }
             else {
                 Utils::Logger::instance().log(Utils::Logger::Severity::WARNING,
@@ -327,18 +515,16 @@ namespace Aero::RT::Utils {
                 cam.set_defocus_angle(0);
             }
 
-            if (cameras.contains("current_camera") && !cameras["current_camera"] == false) {
+            if (n.contains("current_camera") && n["current_camera"].get<bool>()) {
                 scene.set_current_camera(cam);
             }
-            else if (!cameras.contains("current_camera")) {
+            else {
+                scene.add_camera(cam);
                 Utils::Logger::instance().log(Utils::Logger::Severity::WARNING,
-                    "Camera entry " + std::to_string(cam_index) + " did not contain a current_camera entry! Defaulting to false");
+    "Camera entry " + std::to_string(cam_index) + " did not contain a current_camera entry! Defaulting to false");
             }
 
             cam_index++;
-            cams.push_back(cam);
         }
-
-        return cams;
     }
 }

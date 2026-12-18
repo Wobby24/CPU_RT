@@ -5,6 +5,7 @@
 
 namespace Aero::RT::Textures {
     image_texture::image_texture(const char* filename) : image_(filename) {}
+    image_texture::image_texture(const std::string& filename) : image_(filename.c_str()) {}
 
     Utils::color image_texture::value(double u, double v, const Math::point3&) const {
         // If we have no texture data, then return solid cyan as a debugging aid.

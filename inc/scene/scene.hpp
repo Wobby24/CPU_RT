@@ -12,36 +12,48 @@ namespace Aero::RT::Scene {
 	class scene {
 	public:
 		scene();
-		scene(std::vector<sceneObject*>& objs);
+		scene(std::vector<sceneObject> objs);
+		~scene();
 
-		void add_object(sceneObject* obj) {
-			sceneObject* iobj = allocator_.allocate<sceneObject>(obj->getHittable(), obj->getMaterial());
-			objs_.push_back(iobj);
+		// Delete copy operations to prevent dangling pointer bugs
+		scene(const scene&) = delete;
+		scene& operator=(const scene&) = delete;
+
+		// Enable move operations
+		scene(scene&& other) noexcept = default;
+		scene& operator=(scene&& other) noexcept = default;
+
+		void add_object(sceneObject obj) {
+			objs_.push_back(obj);
 		}
 
-		void add_camera(Camera::camera* cam) {
-			Camera::camera* icam = allocator_.allocate<Camera::camera>();
-			cams_.push_back(icam);
+		Camera::camera add_camera(Camera::camera cam) {
+			cams_.push_back(cam);
+
+			return cam;
 		}
 
-		void set_current_camera(Camera::camera& cam) {
-			current_cam_ = &cam;
+		void set_current_camera(Camera::camera cam) {
+			current_cam_ = cam;
 		}
 		
-	//	[[nodiscard]] sceneObject& getSceneObj(const size_t index) const { return *objs_[index];}
-		sceneObject& getSceneObj(const size_t index) { return *objs_[index];}
-		std::vector<sceneObject*>& getSceneObjs() { return objs_; }
+		[[nodiscard]] sceneObject getSceneObj(const size_t index) const { return objs_[index];}
+		std::vector<sceneObject>& getSceneObjs() { return objs_; }
 
-		Camera::camera& getCurrentCam() {
-			assert(current_cam_ != nullptr);
-			return *current_cam_;
+		[[nodiscard]] Camera::camera& getCurrentCam() {
+			return current_cam_;
 		}
-		Camera::camera& getSceneCam(const size_t index) { return *cams_[index];}
+
+		void cleanup();
+
+		Camera::camera& getSceneCam(const size_t index) { return cams_[index];}
 	private:
 		// just this for now
 		Utils::ArenaAllocator allocator_;
-		std::vector<sceneObject*> objs_;
-		std::vector<Camera::camera*> cams_;
-		Camera::camera* current_cam_ = nullptr;
+		std::vector<sceneObject> objs_;
+		std::vector<Camera::camera> cams_;
+		Camera::camera current_cam_;
+		bool isInit_ = false;
+		bool isCleaned_ = false;
 	};
 }

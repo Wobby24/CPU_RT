@@ -9,8 +9,8 @@ namespace Aero::RT::Scene {
 	class sceneObject {
 	public:
 		sceneObject() = default;
-		sceneObject(std::shared_ptr<Geometry::hittable> geo, std::shared_ptr<Materials::material> mat) : hittable_(geo), material_(mat) {}
-		sceneObject(std::shared_ptr<Geometry::hittable> geo) : hittable_(geo) {}
+		sceneObject(std::shared_ptr<Geometry::hittable> geo, std::shared_ptr<Materials::material> mat) : hittable_(std::move(geo)), material_(std::move(mat)) {}
+		sceneObject(std::shared_ptr<Geometry::hittable> geo) : hittable_(std::move(geo)) {}
 
 		~sceneObject() = default;
 
@@ -25,6 +25,6 @@ namespace Aero::RT::Scene {
 	private:
 		std::shared_ptr<Geometry::hittable> hittable_;
 		std::shared_ptr<Materials::material> material_;
-		uint32_t id_;
+		uint32_t id_ = 0;
 	};
 }

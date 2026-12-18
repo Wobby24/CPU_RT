@@ -1,8 +1,11 @@
 #include "geometry/hittable_list.hpp"
+#include "util/Logger.hpp"
+
 #include "geometry/hittable.hpp"
 #include "math/aabb.hpp"
 #include "math/ray.hpp"
 #include "math/interval.hpp"
+#include <iostream>
 
 #include <memory>
 #include <vector>
@@ -20,7 +23,14 @@ namespace Aero::RT::Geometry {
 	}
 
 	void hittable_list::add(std::shared_ptr<hittable> object) {
+		// 1. Guard using explicit boolean conversion rather than .get() or == nullptr
+		if (!object) {
+			Aero::RT::Utils::Logger::instance().log(Utils::Logger::Severity::ERROR, "Tried to add a null hittable object!");
+			throw std::runtime_error("Null pointer passed to hittable_list::add");
+		}
+
 		objects.push_back(object);
+
 		bbox = Math::aabb(bbox, object->bounding_box());
 	}
 

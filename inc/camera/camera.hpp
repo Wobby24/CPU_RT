@@ -13,6 +13,9 @@ namespace Aero::RT::Camera {
         double get_fov() const { return vfov; }
         double get_defocus_angle() const { return defocus_angle; }
         double get_focus_distance() const { return focus_dist; }
+        Math::point3 get_lookfrom() const { return lookfrom; }
+        Math::point3 get_lookat() const { return lookat; }
+        Math::vec3<double> get_vup() const { return vup; }
 
         void set_fov(double value) { vfov = value; }
         void set_lookfrom(Math::point3 data) { lookfrom = data; }
@@ -29,7 +32,7 @@ namespace Aero::RT::Camera {
         double focus_dist = 10.0;         // Distance from lookfrom to the plane of perfect focus
 
         Math::point3 lookfrom = Math::point3(0, 0, 0);   // Camera position
-        Math::point3 lookat = Math::point3(0, 0, -1);    // Point camera faces
+        Math::point3 lookat;    // Point camera faces
         Math::vec3<double> vup = Math::vec3<double>(0, 1, 0); // Camera "up" direction
 
         Math::point3 center = Math::point3(0, 0, 0);
