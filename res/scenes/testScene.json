@@ -48,6 +48,10 @@
           "type": "lambertian",
           "texture" : "perlin_noise",
           "noise_scale" : 4
+        },
+        "transform": {
+          "type": "translate",
+          "offset": [10, 0, 10]
         }
       },
       {
@@ -59,6 +63,10 @@
           "edge_u": [2, 0, 0],
           "edge_v": [0, 2, 0]
         },
+        "transform": {
+          "type": "rotate_y",
+          "offset": -18
+        },
         "material": {
           "type": "diffuse_light",
           "emit" : [1.0, 0.5, 0.7]
@@ -67,9 +75,9 @@
     ],
     "render_options": {
       "background": [0, 0, 0],
-      "width": 1280,
-      "height": 720,
-      "samples_per_pixel": 5,
+      "width": 400,
+      "height": 255,
+      "samples_per_pixel": 100,
       "max_depth": 50
     }
   }

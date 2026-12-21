@@ -1,4 +1,4 @@
- #include "geometry/translate.hpp"
+ #include "geometry/transforms.hpp"
 #include "math/ray.hpp"
 #include "math/vec3.hpp"
 #include "math/aabb.hpp"
@@ -12,7 +12,7 @@ namespace Aero::RT::Geometry {
 
 	// Translate //
 
-	translate::translate(std::shared_ptr<hittable> object, const Math::vec3<double>& offset) 
+	translate::translate(std::shared_ptr<hittable> object, const Math::vec3<double>& offset)
 		: object_(object), offset_(offset)
 	{
 		bbox_ = object_->bounding_box() + offset_;
@@ -47,6 +47,7 @@ namespace Aero::RT::Geometry {
 		Math::point3 min(infinity, infinity, infinity);
 		Math::point3 max(-infinity, -infinity, -infinity);
 
+		// 3x3 rotation matrix math
 		for (int i = 0; i < 2; i++) {
 			for (int j = 0; j < 2; j++) {
 				for (int k = 0; k < 2; k++) {

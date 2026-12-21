@@ -14,9 +14,13 @@
 #include <materials/metal.hpp>
 #include <materials/dielectric.hpp>
 
+// textures
 #include <textures/checker_texture.hpp>
 #include <textures/noise_texture.hpp>
 #include <textures/image_texture.hpp>
+
+// transforms
+#include <geometry/transforms.hpp>
 
 #include <nlohmann/json.hpp>
 #include <string>
@@ -49,7 +53,8 @@ namespace Aero::RT::Utils {
         std::shared_ptr<Textures::noise_texture> parseNoiseTexture(nlohmann::json obj);
         std::shared_ptr<Textures::image_texture> parseImageTexture(nlohmann::json obj);
 
-
+        std::shared_ptr<Geometry::rotate_y> parseRotateY(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
+        std::shared_ptr<Geometry::translate> parseTranslate(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
 
         void extractRenderOptions(Aero::RT::renderOptions& options);
         void extractCameras(Scene::scene& scene);

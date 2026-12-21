@@ -6,7 +6,7 @@
 #include "geometry/hittable.hpp"
 #include "geometry/hittable_list.hpp"
 #include "geometry/bvh.hpp"
-#include "geometry/translate.hpp"
+#include "geometry/transforms.hpp"
 #include "geometry/sphere.hpp" 
 #include "materials/lambertian.hpp"
 #include "materials/diffuse_light.hpp"

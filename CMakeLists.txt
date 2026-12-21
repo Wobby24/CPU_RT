@@ -69,7 +69,7 @@ set(GEOMETRY_SOURCES
     "${SRC_DIR}/geometry/bvh.cpp"
     "${SRC_DIR}/geometry/quad.cpp"
     "${SRC_DIR}/geometry/triangle.cpp"
-    "${SRC_DIR}/geometry/translate.cpp"
+    "${SRC_DIR}/geometry/transforms.cpp"
     "${SRC_DIR}/geometry/constant_medium.cpp"
 )
 

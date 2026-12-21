@@ -132,13 +132,16 @@ namespace Aero::RT::Utils {
                 // parse transformations - apply them to the geo before we finalize it
                 // order goes scale -> rotate -> translate (srt)
 
+                // to cleanup all of these if statements, maybe have a function that returns whether or not the key/object is there (return type is a bool)
+                // then we can use that to check everything and of course another helper function to extract values and such
                 if (obj.contains("transform") && obj["transform"].contains("type")) {
                     if (obj["transform"]["type"].get<std::string>() == "translate") {
-                        // parse rotate y
-                        
+                        geo = parseTranslate(obj["transform"], geo);
+                    }
+                    if (obj["transform"]["type"].get<std::string>() == "rotate_y") {
+                        geo = parseRotateY(obj["transform"], geo);
                     }
                 }
-
 
                 Scene::sceneObject sceneObj(geo, mat);
                 sceneObjs.push_back(sceneObj);
@@ -391,6 +394,30 @@ namespace Aero::RT::Utils {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "sphere did not contain 'radius'!");
             return std::make_shared<Geometry::sphere>(pos, radius, mat);
         }
+    }
+
+    std::shared_ptr<Geometry::rotate_y> sceneJSONReader::parseRotateY(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
+        double factor = 0;
+        if (obj.contains("offset")) {
+            factor = obj["offset"].get<double>();
+        }
+
+        return std::make_shared<Geometry::rotate_y>(geo, factor);
+    }
+
+    std::shared_ptr<Geometry::translate> sceneJSONReader::parseTranslate(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
+        Math::vec3<double> offset;
+        if (obj.contains("offset")) {
+            int i = 0;
+            for (auto& n : obj["offset"]) {
+                if (i < 3) {
+                    offset[i] = n.get<double>();
+                    i++;
+                }
+            }
+        }
+
+        return std::make_shared<Geometry::translate>(geo, offset);
     }
 
     void sceneJSONReader::extractRenderOptions(Aero::RT::renderOptions &options) {
