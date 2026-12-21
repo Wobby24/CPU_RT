@@ -1,5 +1,5 @@
 # Wobby's CPU_RT
-A pathtracing engine (Raytracing is more well-known, that's why its RT, not PT) that is meant to be an improvement over my previous engine. It supports more features, cleaner code, better performance, and new ideas for faster development iteration.
+A pathtracing engine (the term 'raytracing' is more well-known, that's why its RT, not PT) that is meant to be an improvement over my previous engine. It supports more features, cleaner code, better performance, and new ideas for faster development iteration.
 
 ![CPU Path Tracer](repo/render_pathtracer.gif)
 
@@ -19,17 +19,17 @@ A pathtracing engine (Raytracing is more well-known, that's why its RT, not PT) 
 - Triangle rendering supported (foundation for 3D models)
 
 ## WIP
-- JSON scene description (scene constructor is currently being developed)
+- JSON scene description (JSON can define basic scenes, adding more features to accommodate for all features in the renderer)
 - glTF integration
 - PBR materials
-- SIMD
-- Multithreading (current implementation is poorly written)
+- SIMD acceleration (support multiple versions, from SSE2 to AVX2 or 512)
+- Multithreading (current implementation is poorly written, however, I will stick with thread pools for efficiency)
 
 ## Prerequisites
-- System that can run DOOM? Yeah, this application is pretty easy to run (unless of course you want to render crazy high quality stuff). As long as you have a 64-bit CPU and more than 4GB of RAM, you should be fine
-- If you want to use the live output tracking, you'll need a GPU capable of OpenGL 3.3 (but almost all iGPUs have support for it, same for discrete GPUs)
+- Initially opening the application requires very little compute power, but of course, if you want to render high-fidelity scenes, you will need a beefy CPU and plenty of RAM
+- If you want to use the progressive render display, you'll need a GPU capable of OpenGL 3.3 (but almost all iGPUs have support for it, same for discrete GPUs)
 - Compiler that supports C++ 20
-- CMake 3.16 or greater
+- CMake 3.16 or greater (this will most likely change soon to support a newer version)
 
 ## Build Instructions
 This project uses CMake as its build system generator. All code should be tested to run on Windows and Linux (MacOS support is not a major priority right now, but will be in the future).
@@ -44,6 +44,7 @@ To build the project, run the following commands (work on both Linux and Windows
 - Graphics work without the worry of GPU APIs and architecture
 - Faster development
 - Path tracing is a notoriously hard and resource-consuming task, and making it on the CPU first is a lot easier than developing on the GPU first
+- I find the math behind it fascinating
 
 ## Acknowledgements:
 

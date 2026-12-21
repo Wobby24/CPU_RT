@@ -1,4 +1,4 @@
-#include "geometry/translate.hpp"
+ #include "geometry/translate.hpp"
 #include "math/ray.hpp"
 #include "math/vec3.hpp"
 #include "math/aabb.hpp"

@@ -52,6 +52,7 @@ set(SRC_DIR "${CMAKE_SOURCE_DIR}/src")  # keep forward slashes and keep on one l
 set(INCLUDE_DIR "${CMAKE_SOURCE_DIR}/inc")
 set(EXTERNAL_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/ext")
 set(LIBRARY_DIR "${CMAKE_SOURCE_DIR}/lib")
+set(RES_DIR "${CMAKE_SOURCE_DIR}/res")
 
 set(CAMERA_SOURCES
     "${SRC_DIR}/camera/camera.cpp"
@@ -116,6 +117,11 @@ set(PROJECT_SOURCES
 add_library(Aero_RT_Core STATIC ${PROJECT_SOURCES})
 target_link_libraries(Aero_RT_Core PRIVATE  nlohmann_json::nlohmann_json)
 
+target_compile_definitions(Aero_RT_Core PRIVATE
+        _DEV_RES_DIR="${RES_DIR}"
+)
+
+
 target_include_directories(Aero_RT_Core
         PRIVATE
         "${INCLUDE_DIR}"
@@ -152,4 +158,5 @@ file(GLOB_RECURSE PROJECT_HEADERS
 target_compile_definitions(${PROJECT_NAME}
     PRIVATE
         $<$<CONFIG:Debug>:DEBUG_BUILD>
+        _DEV_RES_DIR="${RES_DIR}"
 )

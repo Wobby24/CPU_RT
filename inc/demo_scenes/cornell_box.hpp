@@ -16,8 +16,85 @@
 #include "camera/camera.hpp"
 #include "renderer/renderOptions.hpp"
 
+/* {
+"aero_rt_scene": {
+"name": "cornell_box",
+"cameras": [{
+"position": [278, 278, -800],
+"lookAt": [278, 278, 0],
+"fov": 40,
+"vup": [0, 1, 0],
+"defocus_angle": 0,
+"current_camera": true
+}
+],
+"objects": [
+{
+"name": "lightSphere",
+"position": [278, 278, -800],
+"geometry": {
+"type": "sphere",
+"radius": 2
+},
+"material": {
+"type": "diffuse_light",
+"emit": [4, 4, 4]
+}
+},
+{
+"name": "largeSphere",
+"type": "static",
+"position": [0, -1000, 0],
+"geometry": {
+"type": "sphere",
+"radius": 1000
+},
+"material": {
+"type": "lambertian",
+"albedo" : [0.1, 0.5, 0.7]
+}
+},
+{
+"name": "otherSphere",
+"type": "static",
+"position": [0, 2, 0],
+"geometry": {
+"type": "sphere",
+"radius": 2
+},
+"material": {
+"type": "lambertian",
+"texture" : "perlin_noise",
+"noise_scale" : 4
+}
+},
+{
+"name": "lightQuad",
+"position": [3, 1, -2],
+"geometry": {
+"type": "quad",
+"origin": [3, 1, -2],
+"edge_u": [2, 0, 0],
+"edge_v": [0, 2, 0]
+},
+"material": {
+"type": "diffuse_light",
+"emit" : [1.0, 0.5, 0.7]
+}
+}
+],
+"render_options": {
+"background": [0, 0, 0],
+"width": 600,
+"height": 600,
+"samples_per_pixel": 500,
+"max_depth": 50
+}
+}
+} */
+
 namespace Aero::RT::Demo_Scenes {
-    void cornell_box(Geometry::hittable_list& world, Camera::camera& cam, renderOptions& ctx) {
+    inline void cornell_box(Geometry::hittable_list& world, Camera::camera& cam, renderOptions& ctx) {
         auto red = std::make_shared<Materials::lambertian>(Utils::color(.65, .05, .05));
         auto white = std::make_shared<Materials::lambertian>(Utils::color(.73, .73, .73));
         auto green = std::make_shared<Materials::lambertian>(Utils::color(.12, .45, .15));

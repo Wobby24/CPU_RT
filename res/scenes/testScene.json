@@ -33,8 +33,7 @@
         },
         "material": {
           "type": "lambertian",
-          "texture" : "perlin_noise",
-          "noise_scale" : 4
+          "albedo" : [0.1, 0.5, 0.7]
         }
       },
       {
@@ -62,15 +61,15 @@
         },
         "material": {
           "type": "diffuse_light",
-          "emit" : [4, 4, 4]
+          "emit" : [1.0, 0.5, 0.7]
         }
       }
     ],
     "render_options": {
       "background": [0, 0, 0],
-      "width": 400,
-      "height": 225,
-      "samples_per_pixel": 100,
+      "width": 1280,
+      "height": 720,
+      "samples_per_pixel": 5,
       "max_depth": 50
     }
   }

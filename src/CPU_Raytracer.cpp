@@ -254,7 +254,7 @@ namespace Aero::RT {
     }
 
     void Aero_CPU_RT::writeToPPM(const renderOptions& ctx) {
-        std::ofstream ppmFile(ctx.fileName);
+        std::ofstream ppmFile(ctx.fileName, std::ios::out | std::ios::trunc);
         if (!ppmFile) {
             std::clog << "Failed to open PPM output file: " << ctx.fileName << "\n";
             return;

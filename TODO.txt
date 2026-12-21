@@ -1,1 +1,16 @@
-strip out the arena allocator and see if that fixes things
+json works now. Get parsing and conversion for all features of the renderer, including transformations, boxes, other types, etc..
+Maybe also clean up the code and add some helpers
+
+features we need to add -
+- Full JSON parsing (cleanup and getting other features working, probably need to add a schema)
+- PNG rendering (render to a png or jpg, then we can add openexr)
+- PBR Materials (fully texture driven, this paves the way for tinyglTF)
+- glTF loading via tinyglTF (this will be a pain in the ass because we have to setup infrastructure to support triangle meshes and figure out how to config it for
+that)
+- Python script to create JSON scenes (this should be a basic python app that is separated into 2 parts - gui interface that allows us to use it and configure it,
+and then the internal part which can edit and write to JSON files, not quite sure if we want to initialize the renderer from the app, but id rather not)
+
+Start by fixing JSON and getting it fully supported, polished, and implemented. Then we can add the Python script to more easily configure it. After that we can
+do whatever the hell we want
+
+Add support for specifying transforms and rotations, as well as boxes

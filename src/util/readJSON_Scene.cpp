@@ -129,6 +129,17 @@ namespace Aero::RT::Utils {
                     }
                 }
 
+                // parse transformations - apply them to the geo before we finalize it
+                // order goes scale -> rotate -> translate (srt)
+
+                if (obj.contains("transform") && obj["transform"].contains("type")) {
+                    if (obj["transform"]["type"].get<std::string>() == "translate") {
+                        // parse rotate y
+                        
+                    }
+                }
+
+
                 Scene::sceneObject sceneObj(geo, mat);
                 sceneObjs.push_back(sceneObj);
             }
@@ -393,7 +404,7 @@ namespace Aero::RT::Utils {
             Utils::color background;
 
             int i = 0;
-            for (auto& n : data["aero_rt_scene"]["background"]) {
+            for (auto& n : renderOptions["background"]) {
                 background[i] = n.get<float>();
                 i++;
             }

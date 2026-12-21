@@ -38,6 +38,7 @@ namespace Aero::RT::Utils {
        // std::shared_ptr<Geometry::triangle> parseTriangle(nlohmann::json obj);
 
         // parse each material implementation
+        // probably should make all of these shared pointers
         Materials::dielectric parseDielectric(nlohmann::json obj);
         Materials::metal parseMetal(nlohmann::json obj);
         Materials::diffuse_light parseDiffuseLight(nlohmann::json obj);
@@ -47,6 +48,8 @@ namespace Aero::RT::Utils {
         std::shared_ptr<Textures::checker_texture> parseCheckTexture(nlohmann::json obj);
         std::shared_ptr<Textures::noise_texture> parseNoiseTexture(nlohmann::json obj);
         std::shared_ptr<Textures::image_texture> parseImageTexture(nlohmann::json obj);
+
+
 
         void extractRenderOptions(Aero::RT::renderOptions& options);
         void extractCameras(Scene::scene& scene);

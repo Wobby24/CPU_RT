@@ -5,6 +5,7 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <filesystem>
 #include <atomic>
 #include <sstream>
 
@@ -53,23 +54,10 @@ int main(int argc, char* argv[]) {
     Aero::RT::Scene::scene scene;
     Aero::RT::Utils::sceneJSONReader reader;
 
-    scene = reader.extractSceneFromJSON("res/scenes/testScene.json",options);
-
-    // dont do this, make a scene class for the love of all things good. the scene class can the pass its hittable list to the renderer and we shuld be good
-    switch (11) {
-        case 1: Aero::RT::Demo_Scenes::bouncing_spheres(world, scene.getCurrentCam(), options);  break;
-        case 2: Aero::RT::Demo_Scenes::checkered_spheres(world, scene.getCurrentCam(), options); break;
-        case 3: Aero::RT::Demo_Scenes::earth(world, scene.getCurrentCam(), options); break;
-        case 4: Aero::RT::Demo_Scenes::perlin_spheres(world, scene.getCurrentCam(), options); break;
-        case 5: Aero::RT::Demo_Scenes::quads(world, scene.getCurrentCam(), options); break;
-        case 6: Aero::RT::Demo_Scenes::simple_lights(world, scene.getCurrentCam(), options); break;
-        case 7: Aero::RT::Demo_Scenes::cornell_box(world, scene.getCurrentCam(), options); break;
-        case 8: Aero::RT::Demo_Scenes::cornell_smoke_boxes(world, scene.getCurrentCam(), options); break;
-        case 9: Aero::RT::Demo_Scenes::book_2_final_scene(world, scene.getCurrentCam(), options, true); break; // HQ render
-        case 10: Aero::RT::Demo_Scenes::book_2_final_scene(world, scene.getCurrentCam(), options, false); break; // LQ render
-        case 11: Aero::RT::Demo_Scenes::sceneTestScene(scene); break;
-        //default: Aero::RT::Demo_Scenes::sceneTestScene(scene, options);
-    }
+#ifdef _DEV_RES_DIR
+    std::filesystem::path resPath = std::filesystem::path(_DEV_RES_DIR) / "scenes/testScene.json";
+    scene = reader.extractSceneFromJSON(resPath.string(), options);
+#endif
 
     // on the init line (or the scene line) the camera values get fucked
     scene.getCurrentCam().initialize(options.width, options.height);
