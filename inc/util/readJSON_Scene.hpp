@@ -53,8 +53,10 @@ namespace Aero::RT::Utils {
         std::shared_ptr<Textures::noise_texture> parseNoiseTexture(nlohmann::json obj);
         std::shared_ptr<Textures::image_texture> parseImageTexture(nlohmann::json obj);
 
-        std::shared_ptr<Geometry::rotate_y> parseRotateY(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
         std::shared_ptr<Geometry::translate> parseTranslate(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
+        std::shared_ptr<Geometry::rotate_x> parseRotateX(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
+        std::shared_ptr<Geometry::rotate_y> parseRotateY(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
+        std::shared_ptr<Geometry::rotate_z> parseRotateZ(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
 
         void extractRenderOptions(Aero::RT::renderOptions& options);
         void extractCameras(Scene::scene& scene);

@@ -30,4 +30,28 @@ namespace Aero::RT::Geometry {
 		double cos_theta_;
 		Math::aabb bbox_;
 	};
+
+	class rotate_x : public hittable {
+	public:
+		rotate_x(std::shared_ptr<hittable> object, double angle);
+		bool hit(const Math::ray& r, Math::interval ray_t, hit_record& rec) const override;
+		Math::aabb bounding_box() const override;
+	private:
+		std::shared_ptr<hittable> object_;
+		double sin_theta_;
+		double cos_theta_;
+		Math::aabb bbox_;
+	};
+
+	class rotate_z : public hittable {
+	public:
+		rotate_z(std::shared_ptr<hittable> object, double angle);
+		bool hit(const Math::ray& r, Math::interval ray_t, hit_record& rec) const override;
+		Math::aabb bounding_box() const override;
+	private:
+		std::shared_ptr<hittable> object_;
+		double sin_theta_;
+		double cos_theta_;
+		Math::aabb bbox_;
+	};
 }

@@ -64,7 +64,7 @@
           "edge_v": [0, 2, 0]
         },
         "transform": {
-          "type": "rotate_y",
+          "type": "rotate_z",
           "offset": -18
         },
         "material": {

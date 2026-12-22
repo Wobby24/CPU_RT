@@ -87,7 +87,7 @@
 "background": [0, 0, 0],
 "width": 600,
 "height": 600,
-"samples_per_pixel": 500,
+"samples_per_pixel": 100,
 "max_depth": 50
 }
 }
