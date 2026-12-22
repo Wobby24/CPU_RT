@@ -12,11 +12,12 @@
     ],
     "objects": [
       {
-        "name": "lightSphere",
-        "position": [0, 7, 0],
+        "name": "testbox",
+        "position": [-5, 2, 0],
         "geometry": {
-          "type": "sphere",
-          "radius": 2
+          "type": "box",
+          "a": [0, 0, 0],
+          "b": [5, 5, 5]
         },
         "material": {
           "type": "diffuse_light",
@@ -46,12 +47,8 @@
         },
         "material": {
           "type": "lambertian",
-          "texture" : "perlin_noise",
-          "noise_scale" : 4
-        },
-        "transform": {
-          "type": "translate",
-          "offset": [10, 0, 10]
+          "texture" : "image",
+          "image_path": "res/textures/earthmap.jpg"
         }
       },
       {
@@ -75,9 +72,9 @@
     ],
     "render_options": {
       "background": [0, 0, 0],
-      "width": 400,
-      "height": 255,
-      "samples_per_pixel": 100,
+      "width": 640,
+      "height": 480,
+      "samples_per_pixel": 500,
       "max_depth": 50
     }
   }

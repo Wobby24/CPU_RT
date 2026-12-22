@@ -13,4 +13,4 @@ and then the internal part which can edit and write to JSON files, not quite sur
 Start by fixing JSON and getting it fully supported, polished, and implemented. Then we can add the Python script to more easily configure it. After that we can
 do whatever the hell we want
 
-Add support for specifying transforms and rotations, as well as boxes
+Add safety checks to remaining functions inside the JSON parser

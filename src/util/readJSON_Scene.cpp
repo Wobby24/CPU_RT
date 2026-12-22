@@ -127,6 +127,9 @@ namespace Aero::RT::Utils {
                     else if (obj["geometry"]["type"].get<std::string>() == "quad") {
                         geo = parseQuad(obj["geometry"], mat);
                     }
+                    else if (obj["geometry"]["type"].get<std::string>() == "box") {
+                        geo = parseBox(obj["geometry"], mat, pos);
+                    }
                 }
 
                 // parse transformations - apply them to the geo before we finalize it
@@ -442,6 +445,35 @@ namespace Aero::RT::Utils {
         }
 
         return std::make_shared<Geometry::translate>(geo, offset);
+    }
+
+    std::shared_ptr<Geometry::hittable_list> sceneJSONReader::parseBox(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos) {
+        Math::point3 a, b;
+        if (obj.contains("a")) {
+            int i = 0;
+            for (auto& n : obj["a"]) {
+                if (i < 3) {
+                    a[i] = n.get<double>();
+                    i++;
+                }
+            }
+        }
+
+        if (obj.contains("b")) {
+            int i = 0;
+            for (auto& n : obj["b"]) {
+                if (i < 3) {
+                    b[i] = n.get<double>();
+                    i++;
+                }
+            }
+        }
+
+        a += pos;
+        b += pos;
+        auto box = Geometry::box(a, b, std::move(mat));
+
+        return box;
     }
 
     void sceneJSONReader::extractRenderOptions(Aero::RT::renderOptions &options) {

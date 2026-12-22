@@ -71,7 +71,6 @@ namespace Aero::RT::Geometry {
 
 	std::shared_ptr<hittable_list> box(const Math::point3& a, const Math::point3& b, std::shared_ptr<Materials::material> mat) {
 		// Returns the 3D box (six sides) that contains the two opposite vertices a & b.
-
 		auto sides = std::make_shared<hittable_list>();
 
 		// Construct the two opposite vertices with the minimum and maximum coordinates.

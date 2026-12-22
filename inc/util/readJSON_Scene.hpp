@@ -39,6 +39,7 @@ namespace Aero::RT::Utils {
         // parse each geometry implementation
         std::shared_ptr<Geometry::quad> parseQuad(nlohmann::json obj, std::shared_ptr<Materials::material> mat);
         std::shared_ptr<Geometry::sphere> parseSphere(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos);
+        std::shared_ptr<Geometry::hittable_list> parseBox(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos);
        // std::shared_ptr<Geometry::triangle> parseTriangle(nlohmann::json obj);
 
         // parse each material implementation
