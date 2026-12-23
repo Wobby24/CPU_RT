@@ -20,7 +20,7 @@
 
 // helper functions for fetching values
 template<typename T>
-    T getOr(
+    static T getOr(
         const nlohmann::json& obj,
         const std::string& key,
         T defaultValue
@@ -37,7 +37,7 @@ template<typename T>
         }
     }
 
-Aero::RT::Math::point3 getPoint3(
+static Aero::RT::Math::point3 getPoint3(
     const nlohmann::json& obj,
     const std::string& key,
     Aero::RT::Math::point3 defaultValue = {0, 0, 0}
@@ -46,6 +46,9 @@ Aero::RT::Math::point3 getPoint3(
         !obj.contains(key) ||
         !obj[key].is_array() ||
         obj[key].size() != 3) {
+
+        Aero::RT::Utils::Logger::instance().log(Aero::RT::Utils::Logger::Severity::WARNING,
+            "3-element array" + key + " is either invalid or could not be found! Check for typos (misspelled, must be 3 numbers, uses brackets) and ensure it is in the correct spot.");
         return defaultValue;
     }
 
@@ -83,10 +86,7 @@ namespace Aero::RT::Utils {
             for (auto obj : objects) {
                 // first, we check for the position
                 Math::point3 pos(0, 0, 0);
-
-                if (obj.contains("position")) {
-                    pos = getPoint3(obj, "position");
-                }
+                pos = getPoint3(obj, "position");
                 // extract mat properties
                 std::shared_ptr<Materials::material> mat;
                 std::shared_ptr<Geometry::hittable> geo;
@@ -244,15 +244,8 @@ namespace Aero::RT::Utils {
     Materials::metal sceneJSONReader::parseMetal(nlohmann::json obj) {
         auto matJSON = obj["material"];
 
-        Utils::color col;
         double fuzz;
-        if (matJSON.contains("albedo")) {
-            col = getPoint3(matJSON, "albedo");
-        }
-        else {
-            Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'albedo'! Defaulting to albedo of black");
-            col = {0, 0 ,0};
-        }
+        Utils::color col = getPoint3(matJSON, "albedo");
 
         if (matJSON.contains("fuzz")) {
             fuzz = matJSON["fuzz"].get<double>();
@@ -266,20 +259,14 @@ namespace Aero::RT::Utils {
     }
 
     std::shared_ptr<Textures::checker_texture> sceneJSONReader::parseCheckTexture(nlohmann::json obj) {
-        double scale = 0;
-        Utils::color color1;
-        Utils::color color2;
-
         if (obj.contains("checker_texture")) {
+            double scale = 0;
             if (obj.contains("scale")) {
                 scale = obj["scale"];
             }
-            if (obj.contains("even")) {
-                color1 = getPoint3(obj, "even");
-            }
-            if (obj.contains("odd")) {
-                color2 = getPoint3(obj, "odd");
-            }
+            Utils::color color1 = getPoint3(obj, "even");
+            Utils::color color2 = getPoint3(obj, "odd");
+
             return std::make_shared<Textures::checker_texture>(scale, color1, color2);
         }
         else {
@@ -312,15 +299,9 @@ namespace Aero::RT::Utils {
         Math::point3 origin(0, 0, 0);
         Math::vec3<double> edge_u(1, 1, 1), edge_v(2, 2, 2);
         if (obj["type"].get<std::string>() == "quad") {
-            if (obj.contains("origin")) {
-                origin = getPoint3(obj, "origin");
-            }
-            if (obj.contains("edge_u")) {
-                edge_u = getPoint3(obj, "edge_u");
-            }
-            if (obj.contains("edge_v")) {
-                edge_v = getPoint3(obj, "edge_v");
-            }
+            origin = getPoint3(obj, "origin");
+            edge_u = getPoint3(obj, "edge_u");
+            edge_v = getPoint3(obj, "edge_v");
 
             return std::make_shared<Geometry::quad>(origin, edge_u, edge_v, mat);
         }
@@ -373,28 +354,19 @@ namespace Aero::RT::Utils {
     }
 
     std::shared_ptr<Geometry::translate> sceneJSONReader::parseTranslate(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
-        Math::vec3<double> offset;
-        if (obj.contains("offset")) {
-            offset = getPoint3(obj, "offset");
-        }
+        Math::vec3<double> offset = getPoint3(obj, "offset");
 
         return std::make_shared<Geometry::translate>(geo, offset);
     }
 
     std::shared_ptr<Geometry::hittable_list> sceneJSONReader::parseBox(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos) {
-        Math::point3 a, b;
-        if (obj.contains("a")) {
-            a = getPoint3(obj, "a");
-        }
-
-        if (obj.contains("b")) {
-            b = getPoint3(obj, "b");
-        }
+        Math::point3 a = getPoint3(obj, "a");
+        Math::point3 b = getPoint3(obj, "b");
 
         a += pos;
         b += pos;
-        auto box = Geometry::box(a, b, std::move(mat));
 
+        auto box = Geometry::box(a, b, std::move(mat));
         return box;
     }
 
