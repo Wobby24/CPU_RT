@@ -156,7 +156,7 @@ namespace Aero::RT::Utils {
 
 
     // we will also need to add texture handling functions
-    Materials::dielectric sceneJSONReader::parseDielectric(nlohmann::json obj) {
+    Materials::dielectric sceneJSONReader::parseDielectric(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("refraction_index")) {
@@ -169,7 +169,7 @@ namespace Aero::RT::Utils {
         return Materials::dielectric(1.5);
     }
 
-    Materials::diffuse_light sceneJSONReader::parseDiffuseLight(nlohmann::json obj) {
+    Materials::diffuse_light sceneJSONReader::parseDiffuseLight(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("emit")) {
@@ -193,7 +193,7 @@ namespace Aero::RT::Utils {
         return Materials::diffuse_light(Utils::color(0, 0, 0));
     }
 
-    Materials::isotropic sceneJSONReader::parseIsotropic(nlohmann::json obj) {
+    Materials::isotropic sceneJSONReader::parseIsotropic(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("albedo")) {
@@ -217,7 +217,7 @@ namespace Aero::RT::Utils {
         return Materials::isotropic(Utils::color(0, 0, 0));
     }
 
-    Materials::lambertian sceneJSONReader::parseLambertian(nlohmann::json obj) {
+    Materials::lambertian sceneJSONReader::parseLambertian(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("albedo")) {
@@ -241,7 +241,7 @@ namespace Aero::RT::Utils {
         return Materials::lambertian(Utils::color(0, 0, 0));
     }
 
-    Materials::metal sceneJSONReader::parseMetal(nlohmann::json obj) {
+    Materials::metal sceneJSONReader::parseMetal(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         double fuzz;
@@ -258,7 +258,7 @@ namespace Aero::RT::Utils {
         return Materials::metal(col, fuzz);
     }
 
-    std::shared_ptr<Textures::checker_texture> sceneJSONReader::parseCheckTexture(nlohmann::json obj) {
+    std::shared_ptr<Textures::checker_texture> sceneJSONReader::parseCheckTexture(const nlohmann::json& obj) {
         if (obj.contains("checker_texture")) {
             double scale = 0;
             if (obj.contains("scale")) {
@@ -275,7 +275,7 @@ namespace Aero::RT::Utils {
         }
     }
 
-    std::shared_ptr<Textures::image_texture> sceneJSONReader::parseImageTexture(nlohmann::json obj) {
+    std::shared_ptr<Textures::image_texture> sceneJSONReader::parseImageTexture(const nlohmann::json& obj) {
         if (obj.contains("image_path")) {
             return std::make_shared<Textures::image_texture>(obj["image_path"].get<std::string>());
         }
@@ -285,7 +285,7 @@ namespace Aero::RT::Utils {
         }
     }
 
-    std::shared_ptr<Textures::noise_texture> sceneJSONReader::parseNoiseTexture(nlohmann::json obj) {
+    std::shared_ptr<Textures::noise_texture> sceneJSONReader::parseNoiseTexture(const nlohmann::json& obj) {
         if (obj.contains("noise_scale")) {
             return std::make_shared<Textures::noise_texture>(obj["noise_scale"].get<double>());
         }
@@ -295,7 +295,7 @@ namespace Aero::RT::Utils {
         }
     }
 
-    std::shared_ptr<Geometry::quad> sceneJSONReader::parseQuad(nlohmann::json obj, std::shared_ptr<Materials::material> mat) {
+    std::shared_ptr<Geometry::quad> sceneJSONReader::parseQuad(const nlohmann::json& obj, const std::shared_ptr<Materials::material>& mat) {
         Math::point3 origin(0, 0, 0);
         Math::vec3<double> edge_u(1, 1, 1), edge_v(2, 2, 2);
         if (obj["type"].get<std::string>() == "quad") {
@@ -311,7 +311,7 @@ namespace Aero::RT::Utils {
         }
     }
 
-    std::shared_ptr<Geometry::sphere> sceneJSONReader::parseSphere(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos) {
+    std::shared_ptr<Geometry::sphere> sceneJSONReader::parseSphere(const nlohmann::json& obj, const std::shared_ptr<Materials::material>& mat, Math::point3& pos) {
         double radius = 1;
         // invalid check. type cannot contain sphere, rather, type equals sphere
         if (obj["type"].get<std::string>() == "sphere") {
@@ -326,7 +326,7 @@ namespace Aero::RT::Utils {
         }
     }
 
-    std::shared_ptr<Geometry::rotate_x> sceneJSONReader::parseRotateX(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
+    std::shared_ptr<Geometry::rotate_x> sceneJSONReader::parseRotateX(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         double factor = 0;
         if (obj.contains("offset")) {
             factor = obj["offset"].get<double>();
@@ -335,7 +335,7 @@ namespace Aero::RT::Utils {
         return std::make_shared<Geometry::rotate_x>(geo, factor);
     }
 
-    std::shared_ptr<Geometry::rotate_y> sceneJSONReader::parseRotateY(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
+    std::shared_ptr<Geometry::rotate_y> sceneJSONReader::parseRotateY(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         double factor = 0;
         if (obj.contains("offset")) {
             factor = obj["offset"].get<double>();
@@ -344,7 +344,7 @@ namespace Aero::RT::Utils {
         return std::make_shared<Geometry::rotate_y>(geo, factor);
     }
 
-    std::shared_ptr<Geometry::rotate_z> sceneJSONReader::parseRotateZ(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
+    std::shared_ptr<Geometry::rotate_z> sceneJSONReader::parseRotateZ(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         double factor = 0;
         if (obj.contains("offset")) {
             factor = obj["offset"].get<double>();
@@ -353,13 +353,13 @@ namespace Aero::RT::Utils {
         return std::make_shared<Geometry::rotate_z>(geo, factor);
     }
 
-    std::shared_ptr<Geometry::translate> sceneJSONReader::parseTranslate(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo) {
+    std::shared_ptr<Geometry::translate> sceneJSONReader::parseTranslate(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         Math::vec3<double> offset = getPoint3(obj, "offset");
 
         return std::make_shared<Geometry::translate>(geo, offset);
     }
 
-    std::shared_ptr<Geometry::hittable_list> sceneJSONReader::parseBox(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos) {
+    std::shared_ptr<Geometry::hittable_list> sceneJSONReader::parseBox(const nlohmann::json& obj, std::shared_ptr<Materials::material> mat, const Math::point3& pos) {
         Math::point3 a = getPoint3(obj, "a");
         Math::point3 b = getPoint3(obj, "b");
 
@@ -430,7 +430,7 @@ namespace Aero::RT::Utils {
             Camera::camera cam;
 
             if (n.contains("position")) {
-                Math::point3 pos = getPoint3(n, "position");
+                const Math::point3 pos = getPoint3(n, "position");
 
                 cam.set_lookfrom(pos);
             }
@@ -441,7 +441,7 @@ namespace Aero::RT::Utils {
             }
 
             if (n.contains("lookAt")) {
-                Math::point3 lookAt = getPoint3(n, "lookAt");
+                const Math::point3 lookAt = getPoint3(n, "lookAt");
 
                 cam.set_lookat(lookAt);
             }
@@ -461,7 +461,7 @@ namespace Aero::RT::Utils {
             }
 
             if (n.contains("vup")) {
-                Math::point3 vup = getPoint3(n, "vup");
+                const Math::point3 vup = getPoint3(n, "vup");
 
                 cam.set_vup(vup);
             }

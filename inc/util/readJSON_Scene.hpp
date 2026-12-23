@@ -37,27 +37,27 @@ namespace Aero::RT::Utils {
         std::string jsonPath_;
         std::vector<Scene::sceneObject> extractSceneObjects();
         // parse each geometry implementation
-        std::shared_ptr<Geometry::quad> parseQuad(nlohmann::json obj, std::shared_ptr<Materials::material> mat);
-        std::shared_ptr<Geometry::sphere> parseSphere(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos);
-        std::shared_ptr<Geometry::hittable_list> parseBox(nlohmann::json obj, std::shared_ptr<Materials::material> mat, Math::point3& pos);
+        std::shared_ptr<Geometry::quad> parseQuad(const nlohmann::json& obj, const std::shared_ptr<Materials::material>& mat);
+        std::shared_ptr<Geometry::sphere> parseSphere(const nlohmann::json& obj, const std::shared_ptr<Materials::material>& mat, Math::point3& pos);
+        std::shared_ptr<Geometry::hittable_list> parseBox(const nlohmann::json& obj, std::shared_ptr<Materials::material> mat, const Math::point3& pos);
        // std::shared_ptr<Geometry::triangle> parseTriangle(nlohmann::json obj);
 
         // parse each material implementation
         // probably should make all of these shared pointers
-        Materials::dielectric parseDielectric(nlohmann::json obj);
-        Materials::metal parseMetal(nlohmann::json obj);
-        Materials::diffuse_light parseDiffuseLight(nlohmann::json obj);
-        Materials::lambertian parseLambertian(nlohmann::json obj);
-        Materials::isotropic parseIsotropic(nlohmann::json obj);
+        Materials::dielectric parseDielectric(const nlohmann::json& obj);
+        Materials::metal parseMetal(const nlohmann::json& obj);
+        Materials::diffuse_light parseDiffuseLight(const nlohmann::json& obj);
+        Materials::lambertian parseLambertian(const nlohmann::json& obj);
+        Materials::isotropic parseIsotropic(const nlohmann::json& obj);
 
-        std::shared_ptr<Textures::checker_texture> parseCheckTexture(nlohmann::json obj);
-        std::shared_ptr<Textures::noise_texture> parseNoiseTexture(nlohmann::json obj);
-        std::shared_ptr<Textures::image_texture> parseImageTexture(nlohmann::json obj);
+        std::shared_ptr<Textures::checker_texture> parseCheckTexture(const nlohmann::json& obj);
+        std::shared_ptr<Textures::noise_texture> parseNoiseTexture(const nlohmann::json& obj);
+        std::shared_ptr<Textures::image_texture> parseImageTexture(const nlohmann::json& obj);
 
-        std::shared_ptr<Geometry::translate> parseTranslate(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
-        std::shared_ptr<Geometry::rotate_x> parseRotateX(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
-        std::shared_ptr<Geometry::rotate_y> parseRotateY(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
-        std::shared_ptr<Geometry::rotate_z> parseRotateZ(nlohmann::json obj, std::shared_ptr<Geometry::hittable> geo);
+        std::shared_ptr<Geometry::translate> parseTranslate(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo);
+        std::shared_ptr<Geometry::rotate_x> parseRotateX(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo);
+        std::shared_ptr<Geometry::rotate_y> parseRotateY(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo);
+        std::shared_ptr<Geometry::rotate_z> parseRotateZ(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo);
 
         void extractRenderOptions(Aero::RT::renderOptions& options);
         void extractCameras(Scene::scene& scene);
