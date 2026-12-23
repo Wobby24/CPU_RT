@@ -131,17 +131,17 @@ namespace Aero::RT::Utils {
 
                 // to cleanup all of these if statements, maybe have a function that returns whether or not the key/object is there (return type is a bool)
                 // then we can use that to check everything and of course another helper function to extract values and such
-                if (obj.contains("transform") && obj["transform"].contains("type")) {
-                    if (obj["transform"]["type"].get<std::string>() == "rotate_x") {
+                if (obj.contains("transform")) {
+                    if (obj["transform"].contains("rotate_x")) {
                         geo = parseRotateX(obj["transform"], geo);
                     }
-                    else if (obj["transform"]["type"].get<std::string>() == "rotate_y") {
+                    if (obj["transform"].contains("rotate_y")) {
                         geo = parseRotateY(obj["transform"], geo);
                     }
-                    else if (obj["transform"]["type"].get<std::string>() == "rotate_z") {
+                    if (obj["transform"].contains("rotate_z")) {
                         geo = parseRotateZ(obj["transform"], geo);
                     }
-                    else if (obj["transform"]["type"].get<std::string>() == "translate") {
+                    if (obj["transform"].contains("translate")) {
                         geo = parseTranslate(obj["transform"], geo);
                     }
                 }
@@ -328,33 +328,27 @@ namespace Aero::RT::Utils {
 
     std::shared_ptr<Geometry::rotate_x> sceneJSONReader::parseRotateX(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         double factor = 0;
-        if (obj.contains("offset")) {
-            factor = obj["offset"].get<double>();
-        }
+        factor = obj["rotate_x"].get<double>();
 
         return std::make_shared<Geometry::rotate_x>(geo, factor);
     }
 
     std::shared_ptr<Geometry::rotate_y> sceneJSONReader::parseRotateY(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         double factor = 0;
-        if (obj.contains("offset")) {
-            factor = obj["offset"].get<double>();
-        }
+        factor = obj["rotate_y"].get<double>();
 
         return std::make_shared<Geometry::rotate_y>(geo, factor);
     }
 
     std::shared_ptr<Geometry::rotate_z> sceneJSONReader::parseRotateZ(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
         double factor = 0;
-        if (obj.contains("offset")) {
-            factor = obj["offset"].get<double>();
-        }
+        factor = obj["rotate_z"].get<double>();
 
         return std::make_shared<Geometry::rotate_z>(geo, factor);
     }
 
     std::shared_ptr<Geometry::translate> sceneJSONReader::parseTranslate(const nlohmann::json& obj, const std::shared_ptr<Geometry::hittable>& geo) {
-        Math::vec3<double> offset = getPoint3(obj, "offset");
+        Math::vec3<double> offset = getPoint3(obj, "translate");
 
         return std::make_shared<Geometry::translate>(geo, offset);
     }
