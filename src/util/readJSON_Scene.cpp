@@ -160,85 +160,85 @@ namespace Aero::RT::Utils {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("refraction_index")) {
-            return Materials::dielectric(matJSON["refraction_index"].get<double>());
+            return {matJSON["refraction_index"].get<double>()};
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Dielectric material did not have 'refraction_index'! Defaulting to value of 1.5");
         }
 
-        return Materials::dielectric(1.5);
+        return {1.5};
     }
 
     Materials::diffuse_light sceneJSONReader::parseDiffuseLight(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("emit")) {
-            return Materials::diffuse_light(getPoint3(matJSON, "emit"));
+            return {getPoint3(matJSON, "emit")};
         }
         else if (matJSON.contains("texture")) {
             if (matJSON["texture"].get<std::string>() == "perlin_noise") {
-                return Materials::diffuse_light(parseNoiseTexture(matJSON));
+                return {parseNoiseTexture(matJSON)};
             }
             else if (matJSON["texture"].get<std::string>() == "image") {
-                return Materials::diffuse_light(parseImageTexture(matJSON));
+                return {parseImageTexture(matJSON)};
             }
             else if (matJSON["texture"].get<std::string>() == "checker") {
-                return Materials::diffuse_light(parseCheckTexture(matJSON));
+                return {parseCheckTexture(matJSON)};
             }
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'emit' or 'texture'! Defaulting to albedo of black");
         }
 
-        return Materials::diffuse_light(Utils::color(0, 0, 0));
+        return {Utils::color(0, 0, 0)};
     }
 
     Materials::isotropic sceneJSONReader::parseIsotropic(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("albedo")) {
-            return Materials::isotropic(getPoint3(matJSON, "albedo"));
+            return {getPoint3(matJSON, "albedo")};
         }
         else if (matJSON.contains("texture")) {
             if (matJSON["texture"].get<std::string>() == "perlin_noise") {
-                return Materials::isotropic(parseNoiseTexture(matJSON));
+                return {parseNoiseTexture(matJSON)};
             }
             else if (matJSON["texture"].get<std::string>() == "image") {
-                return Materials::isotropic(parseImageTexture(matJSON));
+                return {parseImageTexture(matJSON)};
             }
             else if (matJSON["texture"].get<std::string>() == "checker") {
-                return Materials::isotropic(parseCheckTexture(matJSON));
+                return {parseCheckTexture(matJSON)};
             }
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
         }
 
-        return Materials::isotropic(Utils::color(0, 0, 0));
+        return {Utils::color(0, 0, 0)};
     }
 
     Materials::lambertian sceneJSONReader::parseLambertian(const nlohmann::json& obj) {
         auto matJSON = obj["material"];
 
         if (matJSON.contains("albedo")) {
-            return Materials::lambertian(getPoint3(matJSON, "albedo"));
+            return {getPoint3(matJSON, "albedo")};
         }
         else if (matJSON.contains("texture")) {
             if (matJSON["texture"].get<std::string>() == "perlin_noise") {
-                return Materials::lambertian(parseNoiseTexture(matJSON));
+                return {parseNoiseTexture(matJSON)};
             }
             else if (matJSON["texture"].get<std::string>() == "image") {
-                return Materials::lambertian(parseImageTexture(matJSON));
+                return {parseImageTexture(matJSON)};
             }
             else if (matJSON["texture"].get<std::string>() == "checker") {
-                return Materials::lambertian(parseCheckTexture(matJSON));
+                return {parseCheckTexture(matJSON)};
             }
         }
         else {
             Utils::Logger::instance().log(Utils::Logger::Severity::WARNING, "Diffuse light material did not have 'albedo' or 'texture'! Defaulting to albedo of black");
         }
 
-        return Materials::lambertian(Utils::color(0, 0, 0));
+        return {Utils::color(0, 0, 0)};
     }
 
     Materials::metal sceneJSONReader::parseMetal(const nlohmann::json& obj) {
@@ -255,7 +255,7 @@ namespace Aero::RT::Utils {
             fuzz = 0.5f;
         }
 
-        return Materials::metal(col, fuzz);
+        return {col, fuzz};
     }
 
     std::shared_ptr<Textures::checker_texture> sceneJSONReader::parseCheckTexture(const nlohmann::json& obj) {
