@@ -2,7 +2,7 @@
   "aero_rt_scene": {
     "name": "test_scene",
     "cameras": [{
-      "position": [32, 3, 6],
+      "position": [32, 10, 6],
       "lookAt": [0, 2, 0],
       "fov": 20,
       "vup": [0, 1, 0],
